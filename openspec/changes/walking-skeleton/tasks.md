@@ -6,7 +6,7 @@
 
 - [x] 1.1 Configurar pnpm, Node 24, TypeScript strict, ESLint (typescript-eslint) e Prettier; verificar que `pnpm lint` e `pnpm typecheck` passam
 - [x] 1.2 Configurar Vitest com projetos `unit` e `integration` e limites de cobertura (100% em `src/domain/**`, ~80% global); verificar que a cobertura abaixo do limite faz o comando falhar
-- [ ] 1.3 Criar o workflow de CI (lint, tipos, testes, cobertura); verificar com um PR de teste que uma falha de lint quebra o build
+- [x] 1.3 Criar o workflow de CI (lint, tipos, testes, cobertura); verificar com um PR de teste que uma falha de lint quebra o build
 
 ## 2. Contrato e API (~1h)
 
