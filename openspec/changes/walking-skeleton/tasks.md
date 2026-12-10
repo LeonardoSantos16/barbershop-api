@@ -2,7 +2,7 @@
 
 > Estimativas do `roadmap.md` (total ~18,5h). Anote as horas reais ao lado de cada grupo para perceber cedo um estouro: a folga do plano inteiro é de ~1,5h.
 
-## 1. Repositório e qualidade (~1h)
+## 1. Repositório e qualidade (~1h - horas reais: 20 minutos)
 
 - [x] 1.1 Configurar pnpm, Node 24, TypeScript strict, ESLint (typescript-eslint) e Prettier; verificar que `pnpm lint` e `pnpm typecheck` passam
 - [x] 1.2 Configurar Vitest com projetos `unit` e `integration` e limites de cobertura (100% em `src/domain/**`, ~80% global); verificar que a cobertura abaixo do limite faz o comando falhar
@@ -10,7 +10,7 @@
 
 ## 2. Contrato e API (~1h)
 
-- [ ] 2.1 Escrever o `openapi.yaml` com `GET /v1/health/live` (`200`) e `GET /v1/health/ready` (`200` e `503`); verificar que o Fastify carrega o contrato pelo `fastify-openapi-glue` ao iniciar
+- [x] 2.1 Escrever o `openapi.yaml` com `GET /v1/health/live` (`200`) e `GET /v1/health/ready` (`200` e `503`); verificar que o Fastify carrega o contrato pelo `fastify-openapi-glue` ao iniciar
 - [ ] 2.2 Configurar pino com id de requisição; verificar que cada linha de log de uma requisição traz o mesmo id
 - [ ] 2.3 Implementar a liveness (sem dependências) e a readiness (consulta ao banco com tempo limite); verificar com testes de integração (`app.inject()` + Ajv contra o contrato) os cenários da spec `health-check`, incluindo a liveness respondendo `200` com o banco indisponível
 
