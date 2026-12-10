@@ -45,7 +45,7 @@ Restrições relevantes:
 1. **API em ECS Fargate atrás de um Application Load Balancer.**
    - 1 task, 0,25 vCPU / 0,5 GB, arquitetura ARM64 (Graviton).
    - Pool do `pg` com `max: 10`.
-   - Health check do ALB e do ECS apontando para `/health` (RNF28).
+   - Health check do ALB e do ECS apontando para `/v1/health/live`, que não consulta o banco (RNF28). *(Ajustado na Fatia 0: uma queda do banco não deve reiniciar tasks; o acesso ao banco é informado em `/v1/health/ready`, fora do ALB.)*
    - Deploy rolling com `minimumHealthyPercent: 100` e `maximumPercent: 200`: a nova task sobe e fica saudável antes de a antiga sair.
 2. **Worker em AWS Lambda, acionado pelo SQS e fora da VPC.**
    - A mensagem carrega tudo o que o e-mail precisa (destinatário, dados do agendamento, link de cancelamento). Por isso o worker não acessa o RDS.

@@ -10,9 +10,9 @@
 
 ## 2. Contrato e API (~1h)
 
-- [ ] 2.1 Escrever o `openapi.yaml` com `GET /v1/health` (respostas `200` e `503`); verificar que o Fastify carrega o contrato pelo `fastify-openapi-glue` ao iniciar
+- [ ] 2.1 Escrever o `openapi.yaml` com `GET /v1/health/live` (`200`) e `GET /v1/health/ready` (`200` e `503`); verificar que o Fastify carrega o contrato pelo `fastify-openapi-glue` ao iniciar
 - [ ] 2.2 Configurar pino com id de requisição; verificar que cada linha de log de uma requisição traz o mesmo id
-- [ ] 2.3 Implementar o health check com tempo limite na consulta ao banco; verificar com testes de integração (`app.inject()` + Ajv contra o contrato) os cenários da spec `health-check`, incluindo banco indisponível
+- [ ] 2.3 Implementar a liveness (sem dependências) e a readiness (consulta ao banco com tempo limite); verificar com testes de integração (`app.inject()` + Ajv contra o contrato) os cenários da spec `health-check`, incluindo a liveness respondendo `200` com o banco indisponível
 
 ## 3. Banco e testes de integração (~1h)
 
@@ -44,22 +44,22 @@
 
 ## 8. Container e ECS (~2,5h)
 
-- [ ] 8.1 Escrever o Dockerfile (build com tsc, imagem final enxuta); verificar que a imagem sobe localmente e responde em `/v1/health`
-- [ ] 8.2 Declarar ECR, cluster, task definition (ARM64, 0,25 vCPU / 0,5 GB), roles IAM e service; verificar que a task fica em `RUNNING`
+- [ ] 8.1 Escrever o Dockerfile (build com tsc, imagem final enxuta); verificar que a imagem sobe localmente e responde em `/v1/health/live`
+- [ ] 8.2 Declarar ECR, cluster, task definition (ARM64, 0,25 vCPU / 0,5 GB, health check do container em `/v1/health/live`), roles IAM e service com período de carência; verificar que a task fica em `RUNNING` e saudável
 
 ## 9. ALB e logs (~1,5h)
 
-- [ ] 9.1 Declarar ALB, target group com health check em `/v1/health` e listener; verificar que o target fica `healthy`
+- [ ] 9.1 Declarar ALB, target group com health check em `/v1/health/live` e listener; verificar que o target fica `healthy` e continua `healthy` com o RDS parado
 - [ ] 9.2 Enviar os logs da task para o CloudWatch Logs; verificar que uma requisição aparece no grupo de logs com o id de requisição
 
 ## 10. Deploy e front (~1,5h)
 
 - [ ] 10.1 Escrever o script de deploy (build, push no ECR, atualização do service); verificar que uma alteração no código chega à task sem derrubar o target
-- [ ] 10.2 Criar o front com Vite chamando `/v1/health` pelo client gerado (`openapi-typescript` + `openapi-fetch`); verificar que a tela mostra o status vindo da API
+- [ ] 10.2 Criar o front com Vite chamando `/v1/health/ready` pelo client gerado (`openapi-typescript` + `openapi-fetch`); verificar que a tela mostra o status vindo da API
 
 ## 11. Verificação final (reserva de ~1,5h para depuração)
 
-- [ ] 11.1 Executar `terraform destroy`, `terraform apply` e o script de deploy; verificar que `GET /v1/health` pelo DNS do ALB responde `200` sem nenhum passo manual
+- [ ] 11.1 Executar `terraform destroy`, `terraform apply` e o script de deploy; verificar que `GET /v1/health/ready` pelo DNS do ALB responde `200` sem nenhum passo manual
 - [ ] 11.2 Conferir os critérios de aceite do `proposal.md` e anotar as horas reais da fatia no `roadmap.md`
 
 ## Workflow follow-up

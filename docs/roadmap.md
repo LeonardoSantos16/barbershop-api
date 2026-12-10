@@ -19,18 +19,18 @@
 ### Fatia 0 — Esqueleto andando · ~18,5h
 **Entrega:** os dois repositórios conversando, com a API rodando no ambiente AWS (emulador).
 - Repositórios, TypeScript strict, lint e CI (lint, tipos, testes, cobertura). *(~5h)*
-- `openapi.yaml` inicial com `GET /v1/health`; validação pelo contrato no Fastify.
+- `openapi.yaml` inicial com `GET /v1/health/live` e `GET /v1/health/ready`; validação pelo contrato no Fastify.
 - Emulador rodando e cobertura verificada (ECS, ALB, RDS, ElastiCache, SQS→Lambda). *(~1,5h)*
 - Base do Terraform: estrutura, provider apontando para o emulador e state. *(~1,5h)*
 - Infraestrutura base em Terraform:
   - VPC com subnets públicas e privadas, rotas, internet gateway e security groups. *(~2h)*
   - RDS PostgreSQL. *(~1,5h, junto com as migrations)*
   - Dockerfile, ECR, cluster ECS, task definition, roles IAM e service. *(~2,5h)*
-  - ALB com health check em `/health` e logs no CloudWatch. *(~1,5h)*
+  - ALB com health check em `/v1/health/live` e logs no CloudWatch. *(~1,5h)*
 - Script de deploy: build, push da imagem e atualização do service. *(~1h)*
 - Conexão com o RDS, ferramenta de migrations e Testcontainers funcionando.
 - Base do multi-tenant (ADR 0003): usuários `barbershop_owner` e `barbershop_app`, tabela `tenants`, tenant do seed, contexto por requisição com `SET LOCAL`. *(~2h)*
-- Front com Vite chamando `/health` via client gerado (hospedagem a definir).
+- Front com Vite chamando `/v1/health/ready` via client gerado (hospedagem a definir).
 - Reserva para depuração de rede. *(~1,5h)*
 - **Pré-requisitos (concluídos):** ADRs 0001 (compute), 0002 (Terraform), 0003 (multi-tenant) e 0004 (stack). A fidelidade do emulador (ECS executando containers, `btree_gist` no RDS, IAM aplicado) é verificada nas primeiras horas desta fatia.
 - **Cobre:** RNF01, RNF03, RNF04, RNF12, RNF17, RNF19, RNF26–RNF30.

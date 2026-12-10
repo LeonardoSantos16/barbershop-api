@@ -13,7 +13,7 @@ As decisões técnicas já estão nos ADRs e não são repetidas aqui:
 ## What Changes
 
 - Repositório da API com TypeScript strict, ESLint + Prettier, Vitest (projetos de unitários e integração, limites de cobertura) e CI no GitHub Actions.
-- `openapi.yaml` inicial com `GET /v1/health`, carregado pelo `fastify-openapi-glue`.
+- `openapi.yaml` inicial com `GET /v1/health/live` (liveness, usado pelo ALB e pelo ECS) e `GET /v1/health/ready` (readiness, verifica o banco), carregado pelo `fastify-openapi-glue`.
 - Banco: Kysely, primeira migration (extensão `btree_gist`, tabela `tenants`, usuários `barbershop_owner` e `barbershop_app`) e seed com o tenant inicial.
 - Base do multi-tenant: contexto por requisição que define o tenant com `SET LOCAL` dentro da transação.
 - Infraestrutura em Terraform no emulador: VPC, RDS, ECR, ECS Fargate, ALB e CloudWatch Logs.
@@ -28,7 +28,7 @@ As decisões técnicas já estão nos ADRs e não são repetidas aqui:
 
 ### Critérios de aceite
 
-1. `GET /v1/health` pelo DNS do ALB no emulador responde conforme a spec `health-check`.
+1. `GET /v1/health/live` e `GET /v1/health/ready` pelo DNS do ALB no emulador respondem conforme a spec `health-check`.
 2. `terraform destroy` seguido de `terraform apply` e do script de deploy recria o ambiente sem passos manuais.
 3. O CI falha quando lint, tipos, testes ou limites de cobertura falham.
 4. Os testes de integração rodam contra Postgres no Testcontainers, conectando como `barbershop_app`.
@@ -39,7 +39,7 @@ As decisões técnicas já estão nos ADRs e não são repetidas aqui:
 
 ### New Capabilities
 
-- `health-check`: verificação de saúde da API e da conexão com o banco, usada pelo health check do ALB e do ECS (RNF28).
+- `health-check`: liveness do processo (usada pelo health check do ALB e do ECS) e readiness com o acesso ao banco (para operação e monitoramento) (RNF28).
 
 ### Modified Capabilities
 
