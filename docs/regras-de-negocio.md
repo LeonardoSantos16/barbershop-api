@@ -127,7 +127,7 @@ Quando surge um novo agendamento, o painel aberto do barbeiro mostra um aviso se
 Todas as regras de data e hora usam **America/Sao_Paulo**. As datas são armazenadas em UTC.
 
 ### RN25 — Administrador único
-Existe um único admin (o barbeiro), criado via seed, que faz login com e-mail e senha. Todas as operações administrativas exigem autenticação.
+Existe um único admin (o barbeiro) por barbearia, criado via seed (sem cadastro aberto), que faz login com e-mail e senha. Não existe superadmin. Todas as operações administrativas exigem autenticação.
 
 ---
 
@@ -139,4 +139,4 @@ Existe um único admin (o barbeiro), criado via seed, que faz login com e-mail e
 | Q2 | Valores padrão de intervalo, antecedência mínima e limite por telefone? | 1 / 4 |
 | Q3 | A duração do serviço precisa ser múltipla de 15 min? (Hoje não há restrição.) | 3 |
 | Q4 | Um serviço desativado pode ser reativado? | 3 |
-| Q5 | Multi-tenant: opção A (`tenant_id` já) ou B (isolar pelos repositórios)? | antes da 1 |
+| ~~Q5~~ | ~~Multi-tenant: opção A (`tenant_id` já) ou B (isolar pelos repositórios)?~~ Resolvida no ADR 0003: opção A. | antes da 1 |

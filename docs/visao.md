@@ -21,7 +21,7 @@ Permitir que **o cliente agende sozinho, sem criar conta**, um serviço em um ho
 | Objetivo | Como será demonstrado |
 |---|---|
 | Regras de negócio bem resolvidas | Cálculo de disponibilidade (passo de 15 min, intervalo, pausas, antecedências, ajustes por dia), bloqueio de alteração com conflito, snapshot |
-| Testes automatizados | Unitários de domínio (100%), integração com Postgres real, contrato e concorrência |
+| Testes automatizados | Unitários de domínio (100%), integração com Postgres real (incluindo isolamento entre tenants), respostas validadas contra o contrato e concorrência |
 | Boas práticas de API | Contract-first com OpenAPI 3.1, validação a partir do contrato, erros padronizados, rate limit |
 | Infraestrutura na AWS | API em ECS Fargate atrás de um ALB, worker de e-mail em Lambda, PostgreSQL no RDS, ElastiCache, SQS e CloudWatch, executados no emulador oficial da AWS (ver ADR 0001); CI no GitHub Actions |
 
@@ -44,7 +44,7 @@ Não existe recepcionista.
 - Cancelamento pelo cliente (token de uso único) e pelo barbeiro.
 - E-mails: confirmação com link de cancelamento e aviso de cancelamento feito pelo barbeiro.
 - Proteções: rate limit por IP e limite de agendamentos ativos por telefone.
-- **Extras, se houver tempo**: "meus próximos agendamentos" via localStorage, aviso em tempo real no painel, lembrete por e-mail 2h antes e testes de contrato (Schemathesis).
+- **Extras, se houver tempo**: "meus próximos agendamentos" via localStorage, aviso em tempo real no painel e lembrete por e-mail 2h antes.
 
 ## 5. Fora de escopo (MVP)
 
@@ -71,12 +71,7 @@ Não existe recepcionista.
 - **Idioma**: documentação em português; código, rotas, campos e códigos de erro em inglês.
 - **Repositórios separados**: `barbershop-api` (contém o contrato OpenAPI) e o repositório do front (React + Vite, com cliente e admin na mesma aplicação).
 
-## 7. Preparação para multi-tenant — decisão pendente
+## 7. Preparação para multi-tenant
 
-A decisão será registrada em ADR **antes da Fatia 1**, porque afeta o schema.
-
-- **Opção A — `tenant_id` desde já**, com um tenant fixo criado via seed. A migração futura fica trivial, mas o campo aparece em toda query e todo teste desde o início.
-- **Opção B — sem `tenant_id`**, com o acesso a dados isolado em repositórios que recebem um contexto, de modo que o ponto onde o filtro entrará já existe. O modelo fica mais limpo hoje, mas a migração futura exige alterar tabelas e fazer backfill.
-
-Padrões a estudar: tenant context por requisição (`AsyncLocalStorage`), Row Level Security no Postgres e repository pattern.
+Decidido no **ADR 0003**: modelo pool com `tenant_id` desde já e um tenant fixo criado pelo seed, com isolamento em duas camadas (filtro nos repositórios e Row Level Security no Postgres). O tenant vem do token do Cognito nas rotas do admin (ADR 0004) e do slug no caminho (`/v1/shops/{slug}/...`) nas rotas públicas e no cancelamento.
 Referências: Azure Architecture Center ("Architect multitenant solutions"), AWS "SaaS Tenant Isolation Strategies", documentação do PostgreSQL ("Row Security Policies").

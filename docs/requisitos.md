@@ -20,7 +20,7 @@
 
 | ID | Requisito | Regras | Prioridade |
 |---|---|---|---|
-| RF07 | Fazer login com e-mail e senha | RN25 | Núcleo |
+| RF07 | Fazer login com e-mail e senha (tela gerenciada do Cognito) | RN25 | Núcleo |
 | RF08 | Criar, editar, desativar e listar serviços (incluindo inativos) | RN15, RN16 | Núcleo |
 | RF09 | Definir e consultar o horário semanal (períodos por dia da semana) | RN11, RN13 | Núcleo |
 | RF10 | Criar, editar, remover e listar ajustes por data, incluindo folgas | RN12, RN13 | Núcleo |
@@ -59,12 +59,12 @@
 | ID | Requisito |
 |---|---|
 | RNF01 | **Contract-first**: o contrato OpenAPI 3.1 (YAML, escrito à mão) é criado ou alterado **antes** do código de cada fatia e versionado no repositório da API. |
-| RNF02 | O contrato passa no lint do **Spectral** no CI; um contrato inválido quebra o build. |
+| ~~RNF02~~ | ~~O contrato passa no lint do **Spectral** no CI.~~ Removido no ADR 0004 (prazo; o contrato é carregado pelo `fastify-openapi-glue` em toda execução). |
 | RNF03 | A API (Fastify) valida requisições e respostas **a partir do contrato**, sem schemas duplicados. |
-| RNF04 | O front consome tipos e client gerados do contrato (`openapi-typescript` + `openapi-fetch`) e pode rodar contra o mock do **Prism**. |
+| RNF04 | O front consome tipos e client gerados do contrato (`openapi-typescript` + `openapi-fetch`), usados contra a API real; o front de cada fatia é feito depois da API dela (ADR 0004). |
 | RNF05 | Erros em formato padronizado (RFC 9457 *Problem Details*), com códigos de erro estáveis em inglês (ex.: `SLOT_UNAVAILABLE`, `SCHEDULE_CONFLICT`). |
 | RNF06 | Rotas, campos e códigos em inglês; recursos no plural; API versionada no caminho (`/v1`). |
-| RNF07 | *(Extra)* Testes de contrato com **Schemathesis** no CI contra a API em execução. |
+| ~~RNF07~~ | ~~*(Extra)* Testes de contrato com **Schemathesis** no CI.~~ Retirado para caber no prazo; as respostas são validadas contra o contrato nos testes de integração (ADR 0004). |
 
 ### Testes e qualidade
 
@@ -80,7 +80,7 @@
 
 | ID | Requisito |
 |---|---|
-| RNF13 | Senha do admin armazenada com hash forte (argon2 ou bcrypt); autenticação via JWT com expiração. |
+| RNF13 | Autenticação do admin pelo **Amazon Cognito** (ADR 0004): self sign-up desligado; tenant no atributo `custom:tenant_id` sem permissão de escrita; a API valida assinatura (JWKS), expiração, `iss`, `client_id` e `token_use`. |
 | RNF14 | Token de cancelamento aleatório (≥ 128 bits), armazenado **como hash** no banco. |
 | RNF15 | Rate limit por IP no endpoint de criação de agendamento (limite configurável por variável de ambiente), com contador compartilhado no ElastiCache. |
 | RNF16 | Endpoint interno de jobs protegido por segredo compartilhado (header). |
@@ -94,7 +94,7 @@
 |---|---|
 | RNF20 | Domínio isolado de infraestrutura (regras testáveis sem banco e sem HTTP). |
 | RNF21 | Envio de e-mail atrás de uma interface (`EmailSender`); implementação via **Gmail API (HTTPS)**. |
-| RNF22 | Preparação para multi-tenant conforme ADR (ver `visao.md` §7). |
+| RNF22 | Multi-tenant no modelo pool (ADR 0003): `tenant_id` em toda tabela de tenant, Row Level Security no Postgres, API conectando com um usuário sem privilégio de dono e constraints sempre incluindo o `tenant_id`. |
 | RNF23 | Datas armazenadas em UTC; regras avaliadas em America/Sao_Paulo. |
 | RNF24 | Migrations versionadas e seed reprodutível (admin, serviços iniciais e horário padrão). |
 | RNF25 | Decisões relevantes registradas como ADR; cada fatia especificada como *change* no OpenSpec. |
