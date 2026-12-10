@@ -11,8 +11,8 @@
 ## 2. Contrato e API (~1h)
 
 - [x] 2.1 Escrever o `openapi.yaml` com `GET /v1/health/live` (`200`) e `GET /v1/health/ready` (`200` e `503`); verificar que o Fastify carrega o contrato pelo `fastify-openapi-glue` ao iniciar
-- [ ] 2.2 Configurar pino com id de requisição; verificar que cada linha de log de uma requisição traz o mesmo id
-- [ ] 2.3 Implementar a liveness (sem dependências) e a readiness (consulta ao banco com tempo limite); verificar com testes de integração (`app.inject()` + Ajv contra o contrato) os cenários da spec `health-check`, incluindo a liveness respondendo `200` com o banco indisponível
+- [x] 2.2 Configurar pino com id de requisição; verificar que cada linha de log de uma requisição traz o mesmo id
+- [x] 2.3 Implementar a liveness (sem dependências) e a readiness (consulta ao banco com tempo limite); verificar com testes de integração (`app.inject()` + Ajv contra o contrato) os cenários da spec `health-check`, incluindo a liveness respondendo `200` com o banco indisponível
 
 ## 3. Banco e testes de integração (~1h)
 

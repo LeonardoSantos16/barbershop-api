@@ -31,7 +31,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.ts'],
       // main.ts is the process entrypoint (bootstrap only), not exercised by tests.
-      exclude: ['src/**/*.test.ts', 'src/main.ts'],
+      exclude: ['src/**/*.test.ts', 'src/main.ts', 'src/testing/**'],
       reporter: ['text', 'html', 'lcov'],
       thresholds: {
         lines: 80,

@@ -1,23 +1,43 @@
-import Fastify, { type FastifyInstance } from 'fastify';
+import { randomUUID } from 'node:crypto';
+import Fastify, {
+  LogController,
+  type FastifyInstance,
+  type FastifyServerOptions,
+} from 'fastify';
 import openapiGlue from 'fastify-openapi-glue';
-import { fileURLToPath } from 'node:url';
+import { OPENAPI_SPEC_PATH } from './contract.js';
+import { createHealthHandlers, type DatabaseCheck } from './http/health.js';
 
-const specification = fileURLToPath(
-  new URL('../openapi.yaml', import.meta.url),
-);
+export const REQUEST_ID_HEADER = 'x-request-id';
+
+const DEFAULT_READINESS_TIMEOUT_MS = 3000;
 
 export interface AppOptions {
-  logger?: boolean;
+  logger?: FastifyServerOptions['logger'];
+  checkDatabase: DatabaseCheck;
+  readinessTimeoutMs?: number;
 }
 
-export async function buildApp(
-  options: AppOptions = {},
-): Promise<FastifyInstance> {
-  const app = Fastify({ logger: options.logger ?? false });
+export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
+  const app = Fastify({
+    logger: options.logger ?? false,
+    requestIdHeader: false,
+    genReqId: () => randomUUID(),
+    logController: new LogController({ requestIdLogLabel: 'requestId' }),
+  });
+
+  app.addHook('onRequest', (request, reply, done) => {
+    void reply.header(REQUEST_ID_HEADER, request.id);
+    done();
+  });
 
   await app.register(openapiGlue, {
-    specification,
-    serviceHandlers: {},
+    specification: OPENAPI_SPEC_PATH,
+    serviceHandlers: createHealthHandlers({
+      checkDatabase: options.checkDatabase,
+      readinessTimeoutMs:
+        options.readinessTimeoutMs ?? DEFAULT_READINESS_TIMEOUT_MS,
+    }),
   });
 
   return app;
