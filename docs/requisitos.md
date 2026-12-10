@@ -120,4 +120,4 @@
 | Custo em uma conta AWS real (~US$ 64/mês pela estimativa do ADR 0001) | Executar no emulador; o custo é aceito apenas se houver deploy real |
 | API com uma única task, sem alta disponibilidade | Aceito para o escopo; para HA, 2 tasks em AZs diferentes (ADR 0001) |
 | E-mails do Gmail caírem no spam | Aceito para portfólio; adaptador substituível (RNF21) |
-| Prazo de 60h | Fatias ordenadas por valor; extras e concorrência têm ordem de corte definida (ver `roadmap.md`) |
+| Prazo de ~90h, com margem de erro maior nas fatias de AWS | Fatias ordenadas por valor; extras e concorrência têm ordem de corte definida (ver `roadmap.md`) |

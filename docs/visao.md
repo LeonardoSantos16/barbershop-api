@@ -66,7 +66,7 @@ Não existe recepcionista.
 
 ## 6. Restrições
 
-- **Prazo**: ~60 horas (30 h/semana × 2 semanas).
+- **Prazo**: ~90 horas (30 h/semana × 3 semanas).
 - **Infraestrutura AWS no emulador oficial**: o projeto serve para praticar AWS e roda no emulador, sem conta real. Serviços: ECS Fargate + ALB (API), Lambda (worker de e-mail), RDS PostgreSQL, ElastiCache, SQS e CloudWatch (ver ADR 0001). E-mail via Gmail API (HTTPS); CI no GitHub Actions. A hospedagem do front está a definir.
 - **Idioma**: documentação em português; código, rotas, campos e códigos de erro em inglês.
 - **Repositórios separados**: `barbershop-api` (contém o contrato OpenAPI) e o repositório do front (React + Vite, com cliente e admin na mesma aplicação).
