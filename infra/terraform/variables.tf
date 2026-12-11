@@ -17,3 +17,13 @@ variable "az_count" {
   type    = number
   default = 2
 }
+
+variable "app_port" {
+  type    = number
+  default = 3000
+}
+
+variable "db_port" {
+  type    = number
+  default = 5432
+}

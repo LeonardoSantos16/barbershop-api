@@ -17,3 +17,11 @@ output "public_subnet_ids" {
 output "private_subnet_ids" {
   value = [for subnet in aws_subnet.private : subnet.id]
 }
+
+output "security_group_ids" {
+  value = {
+    alb  = aws_security_group.alb.id
+    task = aws_security_group.task.id
+    rds  = aws_security_group.rds.id
+  }
+}
