@@ -30,6 +30,7 @@ Adotar a **opção A: modelo pool com `tenant_id` desde o início**, implementad
 1. **Isolamento em duas camadas.**
    - Os repositórios sempre filtram por `tenant_id`, que vem de um contexto por requisição (`AsyncLocalStorage`).
    - Row Level Security (RLS) no Postgres é a garantia. A aplicação define o tenant em cada transação com `SET LOCAL app.tenant_id = ...`, nunca com `SET`, que ficaria gravado na conexão reaproveitada pelo pool.
+   - Na implementação, o `SET LOCAL` é feito com `select set_config('app.tenant_id', $1, true)`: o `true` tem o mesmo efeito do `SET LOCAL` (vale até o fim da transação), e o valor vai como parâmetro, porque o `SET` não aceita parâmetros e exigiria montar o SQL com o valor. O helper lê o tenant do contexto e falha se não houver um. *(Fatia 0.)*
 2. **Identificação do tenant.**
    - **Admin:** o tenant vem do token assinado. Nunca de um dado controlado pelo cliente. *(Alterado pelo ADR 0004: o token é emitido pelo Cognito e o tenant vem do atributo `custom:tenant_id`, sem permissão de escrita para o app client.)*
    - **Rotas públicas:** slug no caminho (`/v1/shops/{slug}/...`), explícito no contrato OpenAPI.
@@ -38,6 +39,8 @@ Adotar a **opção A: modelo pool com `tenant_id` desde o início**, implementad
 3. **Dois usuários no banco.**
    - `barbershop_owner`: dono das tabelas; roda as migrations.
    - `barbershop_app`: usado pela API; só tem `SELECT/INSERT/UPDATE/DELETE` e nenhum privilégio especial. Não é dono das tabelas nem tem `BYPASSRLS`, portanto está sujeito ao RLS.
+   - Os dois usuários são criados por um **bootstrap** (`db/bootstrap.sql`), rodado uma vez pelo administrador do Postgres, fora das migrations: usuários pertencem ao servidor, não ao banco, e as senhas não podem ficar no repositório. *(Fatia 0.)*
+   - O `barbershop_app` recebe `SELECT/INSERT/UPDATE/DELETE` por **privilégios padrão** (`ALTER DEFAULT PRIVILEGES`) em toda tabela criada pelo `barbershop_owner`. Tabelas que precisam de menos (ex.: `tenants`, só leitura) recebem um `REVOKE` na própria migration que as cria. *(Fatia 0.)*
    - Os testes de integração conectam como `barbershop_app`, igual à produção.
 4. **Constraints sempre incluem o `tenant_id`.** Em tabela de tenant, constraint sem `tenant_id` é bug.
    - Chaves estrangeiras compostas entre tabelas de tenant (ex.: `appointments(tenant_id, service_id) → services(tenant_id, id)`, com `UNIQUE (tenant_id, id)` em `services`). A verificação de FK do Postgres ignora o RLS, então a FK simples aceitaria referência a outro tenant.

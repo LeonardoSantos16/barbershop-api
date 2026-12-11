@@ -1,0 +1,91 @@
+openapi: 3.1.1
+info:
+  title: Barbershop API
+  version: 0.1.0
+  description: Scheduling API for barbershops.
+
+tags:
+  - name: health
+    description: Process liveness and dependency readiness.
+
+paths:
+  /v1/health/live:
+    get:
+      operationId: getLiveness
+      tags: [health]
+      summary: Liveness check
+      description: >-
+        Returns 200 whenever the process is serving HTTP requests. Does not
+        check the database or any other external dependency. Used by the
+        load balancer and the container orchestrator health checks.
+      security: []
+      responses:
+        '200':
+          description: The process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Liveness'
+
+  /v1/health/ready:
+    get:
+      operationId: getReadiness
+      tags: [health]
+      summary: Readiness check
+      description: >-
+        Checks whether the API can query the database within a timeout. Not
+        used by the load balancer health check. The 503 response is a health
+        report with the same shape as the 200 response, not a Problem Details
+        error, and never exposes internal error details.
+      security: []
+      responses:
+        '200':
+          description: All dependencies are reachable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Readiness'
+              example:
+                status: ok
+                checks:
+                  database: ok
+        '503':
+          description: At least one dependency is unreachable.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Readiness'
+              example:
+                status: error
+                checks:
+                  database: error
+
+components:
+  schemas:
+    CheckStatus:
+      type: string
+      enum: [ok, error]
+
+    Liveness:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          const: ok
+
+    Readiness:
+      type: object
+      additionalProperties: false
+      required: [status, checks]
+      properties:
+        status:
+          $ref: '#/components/schemas/CheckStatus'
+        checks:
+          type: object
+          additionalProperties: false
+          required: [database]
+          properties:
+            database:
+              $ref: '#/components/schemas/CheckStatus'

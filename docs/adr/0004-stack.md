@@ -32,7 +32,7 @@ Parte da stack já estava definida nos documentos (Fastify, TypeScript strict, p
 |---|---|---|
 | Framework | **Fastify** | Já definido |
 | Contrato → rotas | **`fastify-openapi-glue`** | O `openapi.yaml` é a tabela de rotas: um handler por `operationId`, validação vinda do contrato. Uma rota fora do contrato não existe. |
-| Validação das respostas | **Ajv nos testes de integração**, contra os schemas do contrato | O serializador do Fastify remove campos extras em silêncio em vez de acusar divergência |
+| Validação das respostas | **Ajv nos testes de integração**, contra os schemas do contrato | Confere o status e o formato da resposta enviada. Limitação aceita: ver Consequências |
 | Logs | **pino** | Já definido (RNF29) |
 | Redis | **ioredis** | Store aceito pelo `@fastify/rate-limit` |
 | AWS | **SDK v3 modular** | Importa só o cliente necessário; a v2 está descontinuada |
@@ -85,6 +85,7 @@ React + Vite, com tipos e client gerados do contrato (`openapi-typescript` + `op
 - **argon2 e `@fastify/jwt` deixam de ser necessários**: o Cognito guarda as senhas e emite os tokens.
 - Mais um serviço AWS no Terraform (user pool, app client, domínio da tela de login).
 - A recuperação de senha (RF-F09) passa a vir pronta do Cognito, embora continue fora do escopo do MVP.
+- **Limitação aceita na validação das respostas** (constatada na Fatia 0): o Ajv valida a resposta depois da serialização, e o serializador do Fastify monta o JSON a partir do schema do contrato. Campos extras devolvidos pelo handler são removidos e valores com `const` são escritos como o contrato manda, então essas divergências entre handler e contrato não são detectadas. Status fora do contrato, campos obrigatórios ausentes e tipos errados continuam detectados. Alternativa descartada por ora: `@fastify/response-validation`, que valida o valor do handler antes da serialização.
 
 ## Pendências
 

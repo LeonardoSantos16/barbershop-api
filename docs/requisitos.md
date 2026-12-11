@@ -107,7 +107,7 @@
 |---|---|
 | RNF26 | **Infraestrutura AWS no emulador oficial**: ECS Fargate + ALB (API), Lambda (worker de e-mail), RDS PostgreSQL, ElastiCache, SQS e CloudWatch (ver ADR 0001). Gmail API (e-mail) e GitHub Actions (CI). |
 | RNF27 | CI no GitHub Actions em todo PR: lint do contrato, lint, tipos, testes e cobertura. Estratégia de deploy no ambiente AWS a definir. |
-| RNF28 | Endpoint `/health` (API e conexão com o banco), usado pelo health check do ALB e do ECS. |
+| RNF28 | Health check em dois endpoints: `/v1/health/live` (liveness, só o processo), usado pelo ALB e pelo ECS; e `/v1/health/ready` (readiness, conexão com o banco), para operação e monitoramento, sem ligação com o ALB. Uma queda do banco não pode provocar reinício de tasks. |
 | RNF29 | Logs estruturados (pino) com id de requisição, enviados ao CloudWatch Logs. |
 | RNF30 | A API mantém uma task Fargate sempre em execução, sem *cold start*. O *cold start* é aceito apenas no worker (Lambda), que é assíncrono. |
 | RNF31 | Um agendador dispara o job de lembretes periodicamente (ex.: a cada 10 min; mecanismo a definir em ADR); o processamento é idempotente e tolera atraso e falhas. |

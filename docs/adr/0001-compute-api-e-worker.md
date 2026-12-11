@@ -45,7 +45,7 @@ Restrições relevantes:
 1. **API em ECS Fargate atrás de um Application Load Balancer.**
    - 1 task, 0,25 vCPU / 0,5 GB, arquitetura ARM64 (Graviton).
    - Pool do `pg` com `max: 10`.
-   - Health check do ALB e do ECS apontando para `/health` (RNF28).
+   - Health check do ALB e do ECS apontando para `/v1/health/live`, que não consulta o banco (RNF28). *(Ajustado na Fatia 0: uma queda do banco não deve reiniciar tasks; o acesso ao banco é informado em `/v1/health/ready`, fora do ALB.)*
    - Deploy rolling com `minimumHealthyPercent: 100` e `maximumPercent: 200`: a nova task sobe e fica saudável antes de a antiga sair.
 2. **Worker em AWS Lambda, acionado pelo SQS e fora da VPC.**
    - A mensagem carrega tudo o que o e-mail precisa (destinatário, dados do agendamento, link de cancelamento). Por isso o worker não acessa o RDS.
@@ -81,6 +81,6 @@ Restrições relevantes:
 
 ## Pendências
 
-- Verificar o suporte do emulador a ECS/Fargate, ALB e ao event source mapping SQS→Lambda.
+- ~~Verificar o suporte do emulador a ECS/Fargate, ALB e ao event source mapping SQS→Lambda.~~ Verificado na Fatia 0 (`docs/emulador-fidelidade.md`): ECS e ALB funcionam, mas a task não tem rede de saída e o RDS não é um PostgreSQL. **Decisão (2026-12-11):** o projeto continua só no emulador; a API no ECS é provada pela liveness via ALB, e o acesso ao banco pelos testes de integração com Testcontainers. O event source mapping SQS→Lambda fica para a Fatia 6.
 - Disparo do job de lembretes (RF17/RN22): EventBridge Scheduler no lugar do cron do GitHub Actions (RNF31), em ADR próprio.
 - RF14 (tempo real): decidir na fatia correspondente. Com Fargate, SSE é viável; com mais de uma task, exige pub/sub.

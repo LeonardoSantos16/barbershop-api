@@ -47,12 +47,45 @@ Usar **Terraform** para declarar toda a infraestrutura AWS do projeto, no emulad
 - **Curva de aprendizado:** HCL, ciclo `init`/`plan`/`apply` e o modelo de state. O tempo está incluído na estimativa da Fatia 0 (`roadmap.md`).
 - **State:** o arquivo de state contém o que o Terraform acredita que existe, e pode conter dados sensíveis (ex.: senha do banco). Ele não pode ir para o repositório. Se o emulador perder os recursos e o state continuar dizendo que eles existem, haverá *drift*, a tratar com `plan` e recriação.
 - **Licença:** o Terraform usa licença BSL desde 2023. Para este projeto não há impacto. O OpenTofu é um fork compatível, caso a licença vire um problema.
-- **Compatibilidade com o emulador:** depende do suporte do emulador oficial ao provider `aws` com endpoints customizados (a verificar).
+- **Compatibilidade com o emulador:** o provider `aws` aceita endpoints customizados por variável de ambiente e por perfil (`AWS_ENDPOINT_URL`, `endpoint_url`). A API do emulador responde às mesmas chamadas (`docs/emulador-fidelidade.md`). O `plan` contra o emulador é verificado na task 5.3.
 
-## Pendências (decidir na Fatia 0)
+## Decisões complementares (Fatia 0, task 5.2)
 
-- **State:** local no emulador ou remoto? Se for remoto, onde ficaria e como seria o *lock*?
-- **Provider:** como apontar para o emulador e alternar para a AWS real sem duplicar código (variáveis, `.tfvars`).
-- **Organização:** arquivo único, arquivos por assunto ou módulos.
-- **Localização:** pasta `infra/` neste repositório ou repositório separado.
-- **Segredos:** como a senha do banco e as credenciais do Gmail chegam ao Terraform sem aparecerem no repositório.
+**2026-12-11**
+
+### State
+
+- **State local**, no arquivo `terraform.tfstate` da pasta do Terraform, fora do Git (`.gitignore`). O mesmo vale para `*.tfstate.backup` e a pasta `.terraform/`. O `.terraform.lock.hcl` vai para o Git, porque fixa as versões dos providers.
+- **Motivo:** o projeto roda só no emulador e tem um único desenvolvedor. Um backend remoto exigiria criar o bucket antes do próprio Terraform, e o lock não protegeria contra nada.
+- **Se o emulador perder os recursos ao reiniciar:** `terraform plan` mostra o *drift* e `terraform apply` recria. Se o state ficar inconsistente, ele é descartável, porque o ambiente inteiro é recriado com `apply`.
+- **Evolução (não implementada):** numa conta real ou com mais pessoas aplicando, o state iria para um **backend S3** com lock nativo do S3 (`use_lockfile = true`, sem DynamoDB), em bucket com versionamento e criptografia, criado à parte do resto da infraestrutura.
+
+### Provider: emulador × AWS real
+
+- **O código não sabe para onde aponta.** O bloco `provider "aws"` declara só a região, igual ao de uma conta real. Nenhum endpoint, credencial ou certificado fica no `.tf`.
+- O alvo é escolhido **fora do código**, por ambiente, com as configurações padrão da AWS que o provider já lê:
+
+| Configuração | Emulador | AWS real |
+|---|---|---|
+| Endpoint | `AWS_ENDPOINT_URL` (ou `endpoint_url` no perfil) | não definido |
+| Certificado | `AWS_CA_BUNDLE` com a CA do emulador | não definido |
+| Credenciais | arquivo gerado pelo emulador (`AWS_SHARED_CREDENTIALS_FILE` ou um perfil) | perfil ou SSO da conta |
+
+- **Motivo:** é o mesmo mecanismo usado para validar o emulador com o SDK na task 5.1. Trocar de alvo é trocar de perfil ou de variáveis, sem mudar o código e sem listar endpoint por serviço no bloco `endpoints`.
+- **Cuidado:** com as variáveis do emulador esquecidas no terminal, o `plan` vai para o emulador. Sem elas, e com credenciais reais configuradas, vai para a conta real. Antes de aplicar, conferir o alvo com `aws sts get-caller-identity` (o emulador responde com a conta `000000000000`).
+
+### Organização
+
+- **Um único módulo raiz, com arquivos por assunto:** `versions.tf` (versões do Terraform e do provider), `providers.tf`, `variables.tf`, `outputs.tf`, `network.tf`, `security-groups.tf`, `database.tf`, `ecr.tf`, `ecs.tf`, `alb.tf` e `logs.tf`. Nas próximas fatias: `sqs.tf`, `lambda.tf` e `cache.tf`.
+- **Motivo:** com cerca de 30 recursos e um único ambiente, módulos locais adicionariam passagem de variáveis entre módulos sem reuso real. Cada recurso continua visível no arquivo do seu assunto, que é o objetivo de aprendizado (ver Justificativa).
+- **Quando mudar:** se surgir um segundo ambiente (ex.: `staging`), extrair módulos e usar uma pasta por ambiente.
+
+### Localização
+
+- **Pasta `infra/terraform/` neste repositório.** A infraestrutura e a aplicação mudam juntas na mesma fatia e no mesmo PR.
+- Fora de `src/`, que é a raiz do TypeScript (`rootDir` do `tsc`, lint e cobertura).
+- `infra/` comporta outros artefatos de infraestrutura, como o script de deploy (task 10.1).
+
+## Pendências
+
+- **Segredos:** como a senha do banco e as credenciais do Gmail chegam ao Terraform sem aparecerem no repositório. Será decidido na task 7.2.
