@@ -34,7 +34,7 @@
 
 ## 6. Rede (~2h)
 
-- [ ] 6.1 Declarar VPC, subnets públicas e privadas, internet gateway e rotas; verificar com `terraform plan`/`apply` e listando os recursos no emulador
+- [x] 6.1 Declarar VPC, subnets públicas e privadas, internet gateway e rotas; verificar com `terraform plan`/`apply` e listando os recursos no emulador
 - [ ] 6.2 Declarar os security groups (ALB → task → RDS, nada além disso); verificar as regras de entrada listadas no emulador
 
 ## 7. RDS e migrations na AWS (~1,5h)
