@@ -81,6 +81,6 @@ Restrições relevantes:
 
 ## Pendências
 
-- Verificar o suporte do emulador a ECS/Fargate, ALB e ao event source mapping SQS→Lambda.
+- ~~Verificar o suporte do emulador a ECS/Fargate, ALB e ao event source mapping SQS→Lambda.~~ Verificado na Fatia 0 (`docs/emulador-fidelidade.md`): ECS e ALB funcionam, mas a task não tem rede de saída e o RDS não é um PostgreSQL. **Decisão (2026-12-11):** o projeto continua só no emulador; a API no ECS é provada pela liveness via ALB, e o acesso ao banco pelos testes de integração com Testcontainers. O event source mapping SQS→Lambda fica para a Fatia 6.
 - Disparo do job de lembretes (RF17/RN22): EventBridge Scheduler no lugar do cron do GitHub Actions (RNF31), em ADR próprio.
 - RF14 (tempo real): decidir na fatia correspondente. Com Fargate, SSE é viável; com mais de uma task, exige pub/sub.

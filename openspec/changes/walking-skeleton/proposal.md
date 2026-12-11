@@ -28,7 +28,7 @@ As decisões técnicas já estão nos ADRs e não são repetidas aqui:
 
 ### Critérios de aceite
 
-1. `GET /v1/health/live` e `GET /v1/health/ready` pelo DNS do ALB no emulador respondem conforme a spec `health-check`.
+1. Pelo DNS do ALB no emulador, `GET /v1/health/live` responde `200` e `GET /v1/health/ready` responde `503` conforme a spec `health-check`. No emulador, a task não tem rede de saída e o RDS não é um PostgreSQL de verdade (`docs/emulador-fidelidade.md`), então a readiness com o banco disponível (`200`) é provada pelos testes de integração com Testcontainers.
 2. `terraform destroy` seguido de `terraform apply` e do script de deploy recria o ambiente sem passos manuais.
 3. O CI falha quando lint, tipos, testes ou limites de cobertura falham.
 4. Os testes de integração rodam contra Postgres no Testcontainers, conectando como `barbershop_app`.

@@ -28,7 +28,7 @@
 
 ## 5. Emulador e base do Terraform (~3h)
 
-- [ ] 5.1 Subir o emulador e verificar a fidelidade do que esta fatia usa: ECS executando o container de verdade, `btree_gist` disponível no RDS, IAM aplicado; registrar divergências
+- [x] 5.1 Subir o emulador e verificar a fidelidade do que esta fatia usa: ECS executando o container de verdade, `btree_gist` disponível no RDS, IAM aplicado; registrar divergências
 - [ ] 5.2 Decidir e registrar no ADR 0002 as pendências: state, configuração do provider (emulador × AWS real), organização dos arquivos e localização do código de infraestrutura
 - [ ] 5.3 Criar a base do Terraform (provider apontando para o emulador, variáveis); verificar que `terraform plan` roda sem erros
 
@@ -40,7 +40,7 @@
 ## 7. RDS e migrations na AWS (~1,5h)
 
 - [ ] 7.1 Declarar o RDS PostgreSQL em subnet privada; verificar que ele só aceita conexão do security group da task
-- [ ] 7.2 Decidir e registrar no ADR 0004 quem roda as migrations na AWS e de onde; decidir e registrar no ADR 0002 como as senhas chegam ao Terraform e à task; decidir como o bootstrap (`db/bootstrap.sql`) roda no RDS; verificar que o bootstrap, as migrations e o seed foram aplicados no RDS
+- [ ] 7.2 Decidir e registrar no ADR 0004 quem roda as migrations na AWS e de onde; decidir e registrar no ADR 0002 como as senhas chegam ao Terraform e à task; decidir como o bootstrap (`db/bootstrap.sql`), as migrations e o seed rodariam numa AWS real; verificar que o RDS foi criado em subnet privada (no emulador, o RDS não executa as migrations: `docs/emulador-fidelidade.md`)
 
 ## 8. Container e ECS (~2,5h)
 
@@ -59,7 +59,7 @@
 
 ## 11. Verificação final (reserva de ~1,5h para depuração)
 
-- [ ] 11.1 Executar `terraform destroy`, `terraform apply` e o script de deploy; verificar que `GET /v1/health/ready` pelo DNS do ALB responde `200` sem nenhum passo manual
+- [ ] 11.1 Executar `terraform destroy`, `terraform apply` e o script de deploy; verificar, sem nenhum passo manual, que pelo DNS do ALB `GET /v1/health/live` responde `200` e `GET /v1/health/ready` responde `503` (limitação do emulador)
 - [ ] 11.2 Conferir os critérios de aceite do `proposal.md` e anotar as horas reais da fatia no `roadmap.md`
 
 ## Workflow follow-up
