@@ -8,7 +8,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "dev": "tsx watch src/main.ts | pino-pretty",
+    "dev": "tsx watch --env-file-if-exists=.env src/main.ts | pino-pretty",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -18,15 +18,22 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:watch": "vitest --project unit",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down",
+    "db:migrate": "kysely migrate latest",
+    "db:rollback": "kysely migrate down",
+    "db:make-migration": "kysely migrate make"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "@vitest/coverage-v8": "^5.1.2",
     "ajv": "^8.20.0",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
+    "kysely-ctl": "^0.22.0",
     "pino-pretty": "^13.2.0",
     "prettier": "^3.10.2",
     "tsx": "^4.23.15",
@@ -37,6 +44,8 @@
   },
   "dependencies": {
     "fastify": "^5.12.8",
-    "fastify-openapi-glue": "^4.13.0"
+    "fastify-openapi-glue": "^4.13.0",
+    "kysely": "^0.29.9",
+    "pg": "^8.23.1"
   }
 }

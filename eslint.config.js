@@ -12,7 +12,9 @@ export default defineConfig(
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['*.js', 'vitest.config.ts'] },
+        projectService: {
+          allowDefaultProject: ['*.js', 'vitest.config.ts', 'kysely.config.ts'],
+        },
         tsconfigRootDir: import.meta.dirname,
       },
     },

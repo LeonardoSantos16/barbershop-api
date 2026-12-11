@@ -16,7 +16,7 @@
 
 ## 3. Banco e testes de integração (~1h)
 
-- [ ] 3.1 Configurar Kysely, Migrator e `kysely-ctl`; verificar que `migrate latest` e `migrate down` funcionam num Postgres local
+- [x] 3.1 Configurar Kysely, Migrator e `kysely-ctl`; verificar que `migrate latest` e `migrate down` funcionam num Postgres local
 - [ ] 3.2 Criar a primeira migration: extensão `btree_gist`, tabela `tenants`, usuários `barbershop_owner` e `barbershop_app` com os `GRANT`s; verificar que `barbershop_app` não consegue executar DDL
 - [ ] 3.3 Criar o seed com o tenant inicial; verificar que rodar o seed duas vezes não duplica dados
 - [ ] 3.4 Configurar o `globalSetup` do Testcontainers (migrations como owner, testes como `barbershop_app`); verificar que a suíte de integração sobe um único container
