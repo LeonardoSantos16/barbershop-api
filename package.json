@@ -23,7 +23,8 @@
     "db:down": "docker compose down",
     "db:migrate": "kysely migrate latest",
     "db:rollback": "kysely migrate down",
-    "db:make-migration": "kysely migrate make"
+    "db:make-migration": "kysely migrate make",
+    "db:seed": "kysely seed run"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

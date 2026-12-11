@@ -18,7 +18,7 @@
 
 - [x] 3.1 Configurar Kysely, Migrator e `kysely-ctl`; verificar que `migrate latest` e `migrate down` funcionam num Postgres local
 - [x] 3.2 Criar o bootstrap do banco (usuários `barbershop_owner` e `barbershop_app`, rodado pelo administrador do Postgres) e a primeira migration (extensão `btree_gist`, privilégios padrão para o `barbershop_app`, tabela `tenants` só leitura para ele); verificar que `barbershop_app` não consegue executar DDL
-- [ ] 3.3 Criar o seed com o tenant inicial; verificar que rodar o seed duas vezes não duplica dados
+- [x] 3.3 Criar o seed com o tenant inicial; verificar que rodar o seed duas vezes não duplica dados
 - [ ] 3.4 Configurar o `globalSetup` do Testcontainers (migrations como owner, testes como `barbershop_app`); verificar que a suíte de integração sobe um único container
 
 ## 4. Base do multi-tenant (~2h)

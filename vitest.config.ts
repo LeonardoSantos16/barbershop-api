@@ -36,6 +36,7 @@ export default defineConfig({
         'src/main.ts',
         'src/testing/**',
         'src/db/migrations/**',
+        'src/db/seeds/**',
       ],
       reporter: ['text', 'html', 'lcov'],
       thresholds: {
