@@ -23,8 +23,8 @@
 
 ## 4. Base do multi-tenant (~2h)
 
-- [ ] 4.1 Implementar o contexto por requisição (`AsyncLocalStorage`) e o helper de transação que executa `SET LOCAL app.tenant_id`; verificar com teste que o valor é visível dentro da transação
-- [ ] 4.2 Verificar com teste de integração que uma conexão devolvida ao pool não carrega o tenant da requisição anterior (ADR 0003)
+- [x] 4.1 Implementar o contexto por requisição (`AsyncLocalStorage`) e o helper de transação que executa `SET LOCAL app.tenant_id`; verificar com teste que o valor é visível dentro da transação
+- [x] 4.2 Verificar com teste de integração que uma conexão devolvida ao pool não carrega o tenant da requisição anterior (ADR 0003)
 
 ## 5. Emulador e base do Terraform (~3h)
 

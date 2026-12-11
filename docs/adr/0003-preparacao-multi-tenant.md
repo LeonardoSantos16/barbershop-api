@@ -30,6 +30,7 @@ Adotar a **opção A: modelo pool com `tenant_id` desde o início**, implementad
 1. **Isolamento em duas camadas.**
    - Os repositórios sempre filtram por `tenant_id`, que vem de um contexto por requisição (`AsyncLocalStorage`).
    - Row Level Security (RLS) no Postgres é a garantia. A aplicação define o tenant em cada transação com `SET LOCAL app.tenant_id = ...`, nunca com `SET`, que ficaria gravado na conexão reaproveitada pelo pool.
+   - Na implementação, o `SET LOCAL` é feito com `select set_config('app.tenant_id', $1, true)`: o `true` tem o mesmo efeito do `SET LOCAL` (vale até o fim da transação), e o valor vai como parâmetro, porque o `SET` não aceita parâmetros e exigiria montar o SQL com o valor. O helper lê o tenant do contexto e falha se não houver um. *(Fatia 0.)*
 2. **Identificação do tenant.**
    - **Admin:** o tenant vem do token assinado. Nunca de um dado controlado pelo cliente. *(Alterado pelo ADR 0004: o token é emitido pelo Cognito e o tenant vem do atributo `custom:tenant_id`, sem permissão de escrita para o app client.)*
    - **Rotas públicas:** slug no caminho (`/v1/shops/{slug}/...`), explícito no contrato OpenAPI.
