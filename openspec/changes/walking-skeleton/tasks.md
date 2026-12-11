@@ -30,7 +30,7 @@
 
 - [x] 5.1 Subir o emulador e verificar a fidelidade do que esta fatia usa: ECS executando o container de verdade, `btree_gist` disponível no RDS, IAM aplicado; registrar divergências
 - [x] 5.2 Decidir e registrar no ADR 0002 as pendências: state, configuração do provider (emulador × AWS real), organização dos arquivos e localização do código de infraestrutura
-- [ ] 5.3 Criar a base do Terraform (provider apontando para o emulador, variáveis); verificar que `terraform plan` roda sem erros
+- [x] 5.3 Criar a base do Terraform (provider apontando para o emulador, variáveis); verificar que `terraform plan` roda sem erros
 
 ## 6. Rede (~2h)
 
