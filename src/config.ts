@@ -3,6 +3,10 @@ export interface Config {
   databaseUrl: string;
 }
 
+export interface MigrationConfig {
+  databaseUrl: string;
+}
+
 function required(env: NodeJS.ProcessEnv, name: string): string {
   const value = env[name];
   if (!value) {
@@ -25,4 +29,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     port: port(env),
     databaseUrl: required(env, 'DATABASE_URL'),
   };
+}
+
+export function loadMigrationConfig(
+  env: NodeJS.ProcessEnv = process.env,
+): MigrationConfig {
+  return { databaseUrl: required(env, 'MIGRATION_DATABASE_URL') };
 }

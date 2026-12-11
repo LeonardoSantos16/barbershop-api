@@ -17,7 +17,7 @@
 ## 3. Banco e testes de integração (~1h)
 
 - [x] 3.1 Configurar Kysely, Migrator e `kysely-ctl`; verificar que `migrate latest` e `migrate down` funcionam num Postgres local
-- [ ] 3.2 Criar a primeira migration: extensão `btree_gist`, tabela `tenants`, usuários `barbershop_owner` e `barbershop_app` com os `GRANT`s; verificar que `barbershop_app` não consegue executar DDL
+- [x] 3.2 Criar o bootstrap do banco (usuários `barbershop_owner` e `barbershop_app`, rodado pelo administrador do Postgres) e a primeira migration (extensão `btree_gist`, privilégios padrão para o `barbershop_app`, tabela `tenants` só leitura para ele); verificar que `barbershop_app` não consegue executar DDL
 - [ ] 3.3 Criar o seed com o tenant inicial; verificar que rodar o seed duas vezes não duplica dados
 - [ ] 3.4 Configurar o `globalSetup` do Testcontainers (migrations como owner, testes como `barbershop_app`); verificar que a suíte de integração sobe um único container
 
@@ -40,7 +40,7 @@
 ## 7. RDS e migrations na AWS (~1,5h)
 
 - [ ] 7.1 Declarar o RDS PostgreSQL em subnet privada; verificar que ele só aceita conexão do security group da task
-- [ ] 7.2 Decidir e registrar no ADR 0004 quem roda as migrations na AWS e de onde; decidir e registrar no ADR 0002 como as senhas chegam ao Terraform e à task; verificar que as migrations e o seed foram aplicados no RDS
+- [ ] 7.2 Decidir e registrar no ADR 0004 quem roda as migrations na AWS e de onde; decidir e registrar no ADR 0002 como as senhas chegam ao Terraform e à task; decidir como o bootstrap (`db/bootstrap.sql`) roda no RDS; verificar que o bootstrap, as migrations e o seed foram aplicados no RDS
 
 ## 8. Container e ECS (~2,5h)
 

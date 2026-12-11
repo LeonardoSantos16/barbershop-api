@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { defineConfig } from 'kysely-ctl';
-import { loadConfig } from './src/config.js';
+import { loadMigrationConfig } from './src/config.js';
 import { createDatabase } from './src/db/database.js';
 
 if (existsSync('.env')) {
@@ -9,7 +9,7 @@ if (existsSync('.env')) {
 
 export default defineConfig({
   kysely: createDatabase({
-    connectionString: loadConfig().databaseUrl,
+    connectionString: loadMigrationConfig().databaseUrl,
     onIdleClientError: (error) => {
       console.error(error);
     },
