@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+openspec/
+.claude/
+.agents/
+skills-lock.json
+docs/
