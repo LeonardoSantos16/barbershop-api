@@ -37,3 +37,7 @@ output "db_port" {
 output "db_master_secret_arn" {
   value = aws_db_instance.main.master_user_secret[0].secret_arn
 }
+
+output "db_secret_arns" {
+  value = { for user, secret in aws_secretsmanager_secret.db : user => secret.arn }
+}
