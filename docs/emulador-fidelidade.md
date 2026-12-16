@@ -41,12 +41,15 @@
 4. **ECS:**
    - uma imagem inexistente com IP público deixou a task em `RUNNING` (na AWS, `CannotPullContainerError`);
    - tasks cujo comando terminou com código 0 continuaram em `RUNNING`.
-5. **O RDS fica disponível em segundos** (na AWS, minutos). Isso esconde problemas de espera e de tempo limite no Terraform e no deploy.
+5. **O RDS fica disponível mais rápido que na AWS:** em segundos pela API e em 1min20s pelo Terraform na task 7.1 (na AWS, vários minutos). Isso esconde problemas de espera e de tempo limite no Terraform e no deploy.
 6. **Endpoints em `127.0.0.1` com portas próprias** (ALB e RDS em portas de 9298 a 9317, sem DNS). Na AWS são nomes DNS na porta padrão.
+
+   **Impacto no Terraform:** o atributo `port` do RDS volta com a porta do emulador (ex.: `9298`). Declarar `port = 5432` gera uma mudança a cada `plan`. Contorno (task 7.1): não declarar `port` e usar o padrão do PostgreSQL, que na AWS já é `5432`.
+7. **Erro errado para security group inexistente.** O `DescribeSecurityGroups` responde `InvalidGroupId.Malformed`; a AWS responde `InvalidGroup.NotFound`, que o Terraform entende como "o recurso foi apagado". Com o state apontando para SGs que não existem mais, o `plan` falha em vez de planejar a recriação. Contorno: `terraform state rm` dos SGs e das regras.
+8. **O estado não sobrevive ao container.** Com `--rm` (`infra/emulator-up.sh`), parar o container apaga todos os recursos, mas o state local continua dizendo que eles existem. Depois de reiniciar o emulador, rode `plan` antes de qualquer coisa: VPC, subnets e rotas aparecem como "has been deleted" e são recriadas; os SGs exigem o contorno do item 7.
 
 ## Não verificado
 
-- **Terraform com o emulador** (endpoints customizados e CA própria): o Terraform não está instalado. Fica para a task 5.3.
 - **Push para o ECR do emulador:** os testes usaram imagens públicas. Fica para a task 8.2.
 - **Aplicação de security groups:** como a task não tem rede de saída, não foi possível ver um bloqueio que viesse do security group, e não da falta de rede.
 

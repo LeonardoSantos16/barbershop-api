@@ -39,7 +39,7 @@
 
 ## 7. RDS e migrations na AWS (~1,5h)
 
-- [ ] 7.1 Declarar o RDS PostgreSQL em subnet privada; verificar que ele só aceita conexão do security group da task
+- [x] 7.1 Declarar o RDS PostgreSQL em subnet privada; verificar que ele só aceita conexão do security group da task
 - [ ] 7.2 Decidir e registrar no ADR 0004 quem roda as migrations na AWS e de onde; decidir e registrar no ADR 0002 como as senhas chegam ao Terraform e à task; decidir como o bootstrap (`db/bootstrap.sql`), as migrations e o seed rodariam numa AWS real; verificar que o RDS foi criado em subnet privada (no emulador, o RDS não executa as migrations: `docs/emulador-fidelidade.md`)
 
 ## 8. Container e ECS (~2,5h)
