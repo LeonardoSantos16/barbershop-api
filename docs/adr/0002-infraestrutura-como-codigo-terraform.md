@@ -76,7 +76,7 @@ Usar **Terraform** para declarar toda a infraestrutura AWS do projeto, no emulad
 
 ### Organização
 
-- **Um único módulo raiz, com arquivos por assunto:** `versions.tf` (versões do Terraform e do provider), `providers.tf`, `variables.tf`, `outputs.tf`, `network.tf`, `security-groups.tf`, `database.tf`, `ecr.tf`, `ecs.tf`, `alb.tf` e `logs.tf`. Nas próximas fatias: `sqs.tf`, `lambda.tf` e `cache.tf`.
+- **Um único módulo raiz, com arquivos por assunto:** `versions.tf` (versões do Terraform e do provider), `providers.tf`, `variables.tf`, `outputs.tf`, `network.tf`, `security_groups.tf`, `database.tf`, `secrets.tf`, `ecr.tf`, `ecs.tf`, `alb.tf` e `logs.tf`. Nas próximas fatias: `sqs.tf`, `lambda.tf` e `cache.tf`.
 - **Motivo:** com cerca de 30 recursos e um único ambiente, módulos locais adicionariam passagem de variáveis entre módulos sem reuso real. Cada recurso continua visível no arquivo do seu assunto, que é o objetivo de aprendizado (ver Justificativa).
 - **Quando mudar:** se surgir um segundo ambiente (ex.: `staging`), extrair módulos e usar uma pasta por ambiente.
 
@@ -86,6 +86,43 @@ Usar **Terraform** para declarar toda a infraestrutura AWS do projeto, no emulad
 - Fora de `src/`, que é a raiz do TypeScript (`rootDir` do `tsc`, lint e cobertura).
 - `infra/` comporta outros artefatos de infraestrutura, como o script de deploy (task 10.1).
 
+## Segredos (Fatia 0, task 7.2)
+
+**2026-12-16**
+
+### Quem gera e onde fica
+
+| Senha | Quem gera | Onde fica | Quem lê |
+|---|---|---|---|
+| `barbershop_admin` (master do RDS) | O próprio RDS (`manage_master_user_password`) | Secrets Manager, segredo gerenciado pelo RDS, com rotação a cada 7 dias | Só a task de bootstrap (ADR 0004) |
+| `barbershop_owner` | Terraform (`ephemeral "random_password"`) | Secrets Manager, `barbershop-api/db/owner` | Tasks de migrate e seed |
+| `barbershop_app` | Terraform (`ephemeral "random_password"`) | Secrets Manager, `barbershop-api/db/app` | A API |
+
+- **Nenhuma senha passa pelo state.** A senha nasce num recurso *ephemeral* e é gravada no segredo pelo argumento *write-only* `secret_string_wo` (Terraform 1.11 ou mais novo). No state ficam só o segredo, o ARN e `has_secret_string_wo = true`. Verificado na task 7.2.
+- **Nenhum passo manual:** um `apply` a partir do zero cria as três senhas, o que a task 11.1 exige.
+- **Formato:** 32 caracteres, só letras e números (~190 bits). Dispensa escapar caracteres em URL de conexão e em SQL.
+- **Trocar a senha do owner ou do app:** subir `secret_string_wo_version` no `secrets.tf` e aplicar. O próximo deploy roda o bootstrap, que alinha a senha da role com o segredo, e as novas tasks já leem a senha nova. Tasks antigas que abrirem conexões novas depois do bootstrap falham até serem substituídas.
+
+### Como chegam à task
+
+- **Campo `secrets` da task definition:** o ECS lê o segredo pelo ARN e injeta o valor como variável de ambiente antes de o container subir. O código só lê `process.env`. No segredo do master, que é um JSON, o `valueFrom` aponta a chave: `<arn>:password::`.
+- **O segredo guarda só a senha.** Host, porta, banco e usuário são variáveis comuns da task definition, vindas dos atributos do RDS no Terraform. Se o endpoint mudar, o segredo continua igual. O `config.ts` passa a aceitar as partes, mantendo `DATABASE_URL` para o ambiente local (implementação na task 8.2).
+- **Permissão:** a *execution role* recebe `secretsmanager:GetSecretValue` só nos ARNs que cada task usa (task 8.2).
+- **Rotação:** o valor é lido quando a task sobe. Uma senha trocada só chega às tasks que subirem depois.
+
+### Exclusão
+
+- `recovery_window_in_days = 0`: o segredo é apagado na hora no `destroy`. Com a janela padrão de 30 dias, o nome fica bloqueado e o `apply` seguinte da task 11.1 falharia. Mesmo motivo do `skip_final_snapshot` do RDS.
+- **Evolução (não implementada):** numa conta real de produção, manter a janela de recuperação.
+
+### Alternativas descartadas
+
+- **`random_password` comum + `secret_string`:** mais simples, mas a senha fica em texto puro no state.
+- **IAM database authentication:** sem senha, mas diverge do ambiente local e dos testes e muda o código de conexão.
+- **Segredos criados à mão, fora do Terraform:** nada no state, mas é passo manual e quebra a task 11.1.
+- **Ler o segredo pelo SDK em tempo de execução:** acopla o código à AWS e complica o ambiente local e os testes.
+- **`DATABASE_URL` completa no segredo:** com *write-only*, o segredo só é regravado quando a versão sobe, e uma mudança de endpoint deixaria a URL velha.
+
 ## Pendências
 
-- **Segredos:** como a senha do banco e as credenciais do Gmail chegam ao Terraform sem aparecerem no repositório. Será decidido na task 7.2.
+- **Credenciais do Gmail:** decidir na fatia do envio de e-mail. Por coerência, o segredo seria declarado no Terraform, mas o valor (credencial do Google) não é gerado por ele.

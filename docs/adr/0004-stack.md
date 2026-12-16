@@ -87,8 +87,40 @@ React + Vite, com tipos e client gerados do contrato (`openapi-typescript` + `op
 - A recuperação de senha (RF-F09) passa a vir pronta do Cognito, embora continue fora do escopo do MVP.
 - **Limitação aceita na validação das respostas** (constatada na Fatia 0): o Ajv valida a resposta depois da serialização, e o serializador do Fastify monta o JSON a partir do schema do contrato. Campos extras devolvidos pelo handler são removidos e valores com `const` são escritos como o contrato manda, então essas divergências entre handler e contrato não são detectadas. Status fora do contrato, campos obrigatórios ausentes e tipos errados continuam detectados. Alternativa descartada por ora: `@fastify/response-validation`, que valida o valor do handler antes da serialização.
 
+## Decisões complementares (Fatia 0, task 7.2)
+
+**2026-12-16**
+
+### Bootstrap, migrations e seed na AWS
+
+O RDS fica em subnet privada, sem NAT nem bastion (ADR 0001): só alcança o banco quem está dentro da VPC.
+
+- **Onde:** numa **task ECS avulsa** (`RunTask`) com a **mesma imagem da API**, na mesma subnet e no mesmo security group da API. Muda só o comando.
+- **Quando:** o script de deploy (task 10.1) roda as tasks em sequência, espera cada uma terminar com código 0 e só então atualiza o service. Se uma falhar, o deploy para e o service continua na versão anterior.
+
+| Ordem | Comando | Conecta como | Senha (ADR 0002) |
+|---|---|---|---|
+| 1 | `bootstrap` | `barbershop_admin` (master) | Segredo gerenciado pelo RDS |
+| 2 | `migrate` | `barbershop_owner` | `barbershop-api/db/owner` |
+| 3 | `seed` (opcional, só quando pedido por uma flag do script) | `barbershop_owner` | `barbershop-api/db/owner` |
+
+- **Bootstrap:** cria as roles `barbershop_owner` e `barbershop_app` e dá as permissões no banco e no schema `public`. Hoje isso está em `db/bootstrap.sql`, que só pode rodar uma vez. Na AWS ele roda a cada deploy, então passa a ser **idempotente** (cria a role se não existir; senão, atualiza a senha) e vira um **comando TypeScript** na imagem da API, que não tem `psql`. O ambiente local (`docker-compose`) e os testes (Testcontainers) passam a usar o mesmo comando, que vira a fonte única.
+- **Seed:** nunca automático. Serve ao ambiente de demonstração do portfólio.
+- **Motivo:**
+  - mesmo caminho de rede da API, sem infraestrutura nova;
+  - as senhas do master e do owner só existem nas tasks avulsas; a API recebe só a do `barbershop_app` (menor privilégio, ADR 0003);
+  - uma única task migra, antes da troca de versão, então não há corrida entre réplicas.
+- **Implementação:** comandos na imagem (task 8.1), task definitions e permissões (task 8.2), `RunTask` no script de deploy (task 10.1).
+- **No emulador:** a task não tem rede de saída e o RDS não é um PostgreSQL (`docs/emulador-fidelidade.md`). Lá só é possível verificar o encadeamento (a task sobe, recebe os segredos e termina). Os comandos em si são provados localmente e pelos testes com Testcontainers.
+
+Alternativas descartadas:
+- **Migrar na subida da API:** várias tasks migrariam ao mesmo tempo, e a API precisaria da senha do owner.
+- **Lambda dentro da VPC:** mais um artefato para empacotar e configurar na VPC, sem ganho sobre a task avulsa.
+- **CI via bastion ou SSM:** exige uma instância a mais na VPC e credenciais AWS no CI (contra o ADR 0001).
+- **Roles pelo provider `postgresql` do Terraform:** o Terraform roda fora da VPC e não alcança o RDS privado.
+- **Bootstrap manual:** quebra o "sem passo manual" da task 11.1.
+
 ## Pendências
 
 - **Biblioteca de datas e fuso (RN24):** Temporal com polyfill ou date-fns-tz. Decidir na fatia da disponibilidade (Fatia 1). Estudar também **de onde vem o "agora"**: o domínio recebe o horário atual (parâmetro ou interface `Clock`) ou usa *fake timers* do Vitest; e qual relógio vale quando API e Postgres discordam.
 - **Biblioteca de validação do token do Cognito na API** (ex.: `aws-jwt-verify`, oficial da AWS, ou `jose`) e **cliente OIDC no front**: decidir na Fatia 2.
-- **Quem roda as migrations na AWS e de onde** (o RDS fica em subnet privada): decidir na Fatia 0.
